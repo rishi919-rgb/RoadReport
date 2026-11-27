@@ -67,6 +67,17 @@ export default function RewardsScreen() {
   const [selectedPoints, setSelectedPoints] = useState(25);
   const [isConverting, setIsConverting] = useState(false);
 
+  const fetchLeaderboardData = async () => {
+    setLoadingLeaderboard(true);
+    const res = await getLeaderboard();
+    if (res && res.success) {
+      setLeaderboard(res.data || []);
+    } else {
+      Alert.alert('Notice', 'Could not sync latest leaderboard. Showing cached rankings.');
+    }
+    setLoadingLeaderboard(false);
+  };
+
   useEffect(() => {
     if (activeTab === 'leaderboard') {
       fetchLeaderboardData();
@@ -100,17 +111,6 @@ export default function RewardsScreen() {
     } else {
       Alert.alert('Conversion Error', result?.message || 'Failed to convert points.');
     }
-  };
-
-  const fetchLeaderboardData = async () => {
-    setLoadingLeaderboard(true);
-    const res = await getLeaderboard();
-    if (res && res.success) {
-      setLeaderboard(res.data || []);
-    } else {
-      Alert.alert('Notice', 'Could not sync latest leaderboard. Showing cached rankings.');
-    }
-    setLoadingLeaderboard(false);
   };
 
   const handleRedeem = (perk) => {

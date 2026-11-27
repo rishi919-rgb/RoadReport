@@ -168,7 +168,7 @@ export default function LoginScreen() {
 
           {/* Redirect Link */}
           <View className="flex-row justify-center items-center mt-2">
-            <Text className="text-textMuted text-sm font-medium">Don't have an account? </Text>
+            <Text className="text-textMuted text-sm font-medium">Don&apos;t have an account? </Text>
             <Link href="/(auth)/register" asChild>
               <TouchableOpacity>
                 <Text className="text-primary text-sm font-bold ml-1">Register</Text>

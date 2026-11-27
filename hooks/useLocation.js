@@ -11,8 +11,8 @@ import * as Location from 'expo-location';
  * useLocation hook for fetching coordinates and addresses.
  * 
  * VIVA QUESTION: "Why reverse geocoding?"
- * ANSWER: Databases and mapping libraries (like react-native-maps) require raw floating-point 
- * GPS coordinates (latitude and longitude) to place markers accurately. However, numbers like 
+ * ANSWER: Databases and mapping libraries (like Leaflet) require raw floating-point
+ * GPS coordinates (latitude and longitude) to place markers accurately. However, numbers like
  * 23.0225, 72.5714 are meaningless to municipal workers and citizens. Reverse geocoding translates 
  * these raw coordinates into a human-readable address string (street name, city, area), making 
  * the report actionable for the workers resolving the issue.

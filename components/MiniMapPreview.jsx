@@ -1,13 +1,15 @@
 /**
  * @file MiniMapPreview.jsx
- * @description Ultra-fast, 100% native MapView preview for civic issues using react-native-maps.
- * Zero-webview overhead, instant native hardware rendering, and rock-solid compatibility across Expo versions.
+ * @description Ultra-fast, native MapLibre map preview using free OpenFreeMap vector tiles.
+ * No API key, no WebView, no billing account required.
  */
 
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import { Map, Camera, Marker } from '@maplibre/maplibre-react-native';
 import { Ionicons } from '@expo/vector-icons';
+
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 const MiniMapPreview = ({ latitude = 23.0225, longitude = 72.5714, height = 180 }) => {
   const lat = parseFloat(latitude) || 23.0225;
@@ -15,24 +17,25 @@ const MiniMapPreview = ({ latitude = 23.0225, longitude = 72.5714, height = 180 
 
   return (
     <View style={[{ height, width: '100%' }, styles.container]}>
-      <MapView
+      <Map
         style={StyleSheet.absoluteFillObject}
-        scrollEnabled={false}
-        zoomEnabled={false}
-        pitchEnabled={false}
-        rotateEnabled={false}
-        region={{
-          latitude: lat,
-          longitude: lng,
-          latitudeDelta: 0.008,
-          longitudeDelta: 0.008
-        }}
+        mapStyle={MAP_STYLE}
+        dragPan={false}
+        touchZoom={false}
+        touchRotate={false}
+        touchPitch={false}
+        doubleTapZoom={false}
+        doubleTapHoldZoom={false}
+        compass={false}
+        scaleBar={false}
       >
-        <Marker
-          coordinate={{ latitude: lat, longitude: lng }}
-          pinColor="#F97316"
-        />
-      </MapView>
+        <Camera initialViewState={{ center: [lng, lat], zoom: 15 }} />
+        <Marker id="preview-pin" lngLat={[lng, lat]}>
+          <View style={styles.pinWrap}>
+            <Ionicons name="location" size={30} color="#F97316" />
+          </View>
+        </Marker>
+      </Map>
 
       {/* GPS Coordinate Tag Overlay */}
       <View style={styles.badge}>
@@ -51,6 +54,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#F5F0EB',
     position: 'relative'
+  },
+  pinWrap: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    height: 30
   },
   badge: {
     position: 'absolute',

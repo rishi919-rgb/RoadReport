@@ -4,14 +4,14 @@
  * Alerts citizens to life-threatening conditions (open manholes, live wires, flash floods) within their area.
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function EmergencySOSBanner({ alerts = [] }) {
   const router = useRouter();
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const [pulseAnim] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     if (alerts.length > 0) {

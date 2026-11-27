@@ -12,11 +12,6 @@
     },
     "android": {
       "package": "com.rishi919.roadreport",
-      "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyRoadReportDefaultKeyForVivaAndOffline"
-        }
-      },
       "permissions": [
         "INTERNET",
         "ACCESS_COARSE_LOCATION",
@@ -73,7 +68,8 @@
       "expo-image",
       "expo-status-bar",
       "expo-audio",
-      "expo-asset"
+      "expo-asset",
+      "@maplibre/maplibre-react-native"
     ],
     "experiments": {
       "typedRoutes": true,

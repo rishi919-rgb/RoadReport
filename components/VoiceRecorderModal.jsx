@@ -31,10 +31,10 @@ export default function VoiceRecorderModal({ visible, onClose, onApplyTranscript
 
   const timerRef = useRef(null);
   const playbackTimerRef = useRef(null);
-  const waveAnim1 = useRef(new Animated.Value(15)).current;
-  const waveAnim2 = useRef(new Animated.Value(30)).current;
-  const waveAnim3 = useRef(new Animated.Value(20)).current;
-  const waveAnim4 = useRef(new Animated.Value(40)).current;
+  const [waveAnim1] = useState(() => new Animated.Value(15));
+  const [waveAnim2] = useState(() => new Animated.Value(30));
+  const [waveAnim3] = useState(() => new Animated.Value(20));
+  const [waveAnim4] = useState(() => new Animated.Value(40));
 
   // Cleanup on unmount or close
   useEffect(() => {
@@ -234,7 +234,7 @@ export default function VoiceRecorderModal({ visible, onClose, onApplyTranscript
                 ) : transcript ? (
                   <View className="bg-surface border border-cardBorder p-3 rounded-2xl w-full mt-1">
                     <Text className="text-textMuted text-[10px] font-bold uppercase tracking-wider mb-1">Generated Complaint Description</Text>
-                    <Text className="text-textDark text-xs leading-5 italic">"{transcript}"</Text>
+                    <Text className="text-textDark text-xs leading-5 italic">&ldquo;{transcript}&rdquo;</Text>
                   </View>
                 ) : null}
               </View>

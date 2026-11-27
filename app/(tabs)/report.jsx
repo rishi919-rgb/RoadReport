@@ -434,7 +434,7 @@ export default function ReportIssueScreen() {
                   </TouchableOpacity>
                 </View>
                 <Text className="text-textDark text-xs leading-4" numberOfLines={2}>
-                  "{voiceTranscript}"
+                  &ldquo;{voiceTranscript}&rdquo;
                 </Text>
               </View>
             ) : null}
@@ -700,7 +700,7 @@ export default function ReportIssueScreen() {
                   <Text className="text-warning font-extrabold text-sm">Similar Nearby Report Found</Text>
                 </View>
                 <Text className="text-textBody text-xs mb-3 leading-relaxed">
-                  An issue within 50m was already reported: "{duplicateReport.title}".
+                  An issue within 50m was already reported: &ldquo;{duplicateReport.title}&rdquo;.
                 </Text>
                 <View className="flex-row gap-3">
                   <TouchableOpacity

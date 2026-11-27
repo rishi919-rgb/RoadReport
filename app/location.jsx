@@ -1,14 +1,14 @@
 /**
  * @file location.jsx
  * @description Full-screen map location picker screen - Warm Stone & Amber civic super-app design.
- * Uses 100% native MapView from react-native-maps for 60fps smooth panning, zooming, and dragging.
+ * Powered by MapLibre Native (free OpenFreeMap vector tiles, no API key required).
  */
 
 import React, { useEffect, useRef, useContext, useState, useMemo } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import MapView, { Marker, Callout } from 'react-native-maps';
+import { Map, Camera, Marker, UserLocation } from '@maplibre/maplibre-react-native';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -16,19 +16,19 @@ import useLocation from '../hooks/useLocation';
 import { ReportContext } from '../context/ReportContext';
 import { CategoryIcon } from '../constants/categories';
 
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+
 // Default fallback coordinates (e.g. Ahmedabad, India)
 const DEFAULT_COORDS = {
   latitude: 23.0225,
-  longitude: 72.5714,
-  latitudeDelta: 0.015,
-  longitudeDelta: 0.015
+  longitude: 72.5714
 };
 
 export default function LocationPickerScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { reports } = useContext(ReportContext);
-  const mapRef = useRef(null);
+  const cameraRef = useRef(null);
   const [isLocating, setIsLocating] = useState(false);
 
   const {
@@ -40,13 +40,6 @@ export default function LocationPickerScreen() {
     getCurrentLocation
   } = useLocation();
 
-  const [region, setRegion] = useState({
-    latitude: params.latitude ? parseFloat(params.latitude) : DEFAULT_COORDS.latitude,
-    longitude: params.longitude ? parseFloat(params.longitude) : DEFAULT_COORDS.longitude,
-    latitudeDelta: DEFAULT_COORDS.latitudeDelta,
-    longitudeDelta: DEFAULT_COORDS.longitudeDelta
-  });
-
   const activeCoords = location || {
     latitude: params.latitude ? parseFloat(params.latitude) : DEFAULT_COORDS.latitude,
     longitude: params.longitude ? parseFloat(params.longitude) : DEFAULT_COORDS.longitude
@@ -57,15 +50,12 @@ export default function LocationPickerScreen() {
       const res = await getCurrentLocation();
       if (res && res.coords) {
         setLocation(res.coords);
-        const newRegion = {
-          latitude: res.coords.latitude,
-          longitude: res.coords.longitude,
-          latitudeDelta: DEFAULT_COORDS.latitudeDelta,
-          longitudeDelta: DEFAULT_COORDS.longitudeDelta
-        };
-        setRegion(newRegion);
-        if (mapRef.current) {
-          mapRef.current.animateToRegion(newRegion, 800);
+        if (cameraRef.current) {
+          cameraRef.current.flyTo({
+            center: [res.coords.longitude, res.coords.latitude],
+            zoom: 16,
+            duration: 800
+          });
         }
       }
     };
@@ -104,15 +94,12 @@ export default function LocationPickerScreen() {
       const res = await getCurrentLocation();
       if (res && res.coords) {
         setLocation(res.coords);
-        const newRegion = {
-          latitude: res.coords.latitude,
-          longitude: res.coords.longitude,
-          latitudeDelta: DEFAULT_COORDS.latitudeDelta,
-          longitudeDelta: DEFAULT_COORDS.longitudeDelta
-        };
-        setRegion(newRegion);
-        if (mapRef.current) {
-          mapRef.current.animateToRegion(newRegion, 800);
+        if (cameraRef.current) {
+          cameraRef.current.flyTo({
+            center: [res.coords.longitude, res.coords.latitude],
+            zoom: 16,
+            duration: 800
+          });
         }
       }
     } finally {
@@ -134,6 +121,11 @@ export default function LocationPickerScreen() {
     });
   };
 
+  const handleMapPress = (event) => {
+    const [lng, lat] = event.nativeEvent.lngLat;
+    handleLocationChange({ latitude: lat, longitude: lng });
+  };
+
   const nearbyIssueMarkers = useMemo(() => {
     return (reports || []).map((rep) => {
       if (!rep.location || !rep.location.latitude || !rep.location.longitude) return null;
@@ -142,14 +134,9 @@ export default function LocationPickerScreen() {
       if (isNaN(rLat) || isNaN(rLng)) return null;
 
       return (
-        <Marker
-          key={`nearby_${rep._id}`}
-          coordinate={{ latitude: rLat, longitude: rLng }}
-          opacity={0.85}
-          tracksViewChanges={false}
-        >
+        <Marker key={`nearby_${rep._id}`} id={`nearby_${rep._id}`} lngLat={[rLng, rLat]}>
           <View
-            className="bg-surface border border-cardBorder w-8 h-8 rounded-xl items-center justify-center"
+            className="bg-surface border border-cardBorder w-8 h-8 rounded-xl items-center justify-center opacity-90"
             style={{
               shadowColor: '#1C1917',
               shadowOffset: { width: 0, height: 2 },
@@ -160,16 +147,6 @@ export default function LocationPickerScreen() {
           >
             <CategoryIcon categoryId={rep.category} size={16} color="#F97316" />
           </View>
-          <Callout tooltip={false}>
-            <View style={{ padding: 8, width: 160, backgroundColor: '#FDFAF7', borderRadius: 12, borderWidth: 1, borderColor: '#E8E0D8' }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#1C1917' }} numberOfLines={1}>
-                {String(rep.title || 'Civic Issue')}
-              </Text>
-              <Text style={{ fontSize: 10, color: '#F97316', fontWeight: '700', marginTop: 2 }}>
-                Existing Report
-              </Text>
-            </View>
-          </Callout>
         </Marker>
       );
     }).filter(Boolean);
@@ -183,7 +160,7 @@ export default function LocationPickerScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background justify-between">
-      
+
       {/* Top Header Navbar */}
       <View className="flex-row items-center justify-between px-5 py-3.5 bg-surface border-b border-cardBorder">
         <TouchableOpacity onPress={() => router.back()}>
@@ -195,26 +172,28 @@ export default function LocationPickerScreen() {
 
       {/* Map Area */}
       <View style={{ flex: 1 }} className="flex-1 bg-surface relative">
-        <MapView
-          ref={mapRef}
+        <Map
           style={StyleSheet.absoluteFillObject}
-          region={region}
-          onRegionChangeComplete={setRegion}
-          showsUserLocation={true}
-          showsMyLocationButton={false}
-          onPress={(e) => handleLocationChange(e.nativeEvent.coordinate)}
+          mapStyle={MAP_STYLE}
+          onPress={handleMapPress}
         >
-          {nearbyIssueMarkers}
-          
-          <Marker
-            coordinate={activeCoords}
-            draggable
-            onDragEnd={(e) => handleLocationChange(e.nativeEvent.coordinate)}
-            title="Tagged Location"
-            description={address || 'Drag to fine-tune position'}
-            pinColor="#F97316"
+          <Camera
+            ref={cameraRef}
+            initialViewState={{
+              center: [activeCoords.longitude, activeCoords.latitude],
+              zoom: 16
+            }}
           />
-        </MapView>
+          <UserLocation />
+
+          {nearbyIssueMarkers}
+
+          <Marker id="tagged-location" lngLat={[activeCoords.longitude, activeCoords.latitude]}>
+            <View style={styles.pinWrap}>
+              <Ionicons name="location" size={40} color="#F97316" />
+            </View>
+          </Marker>
+        </Map>
 
         <TouchableOpacity
           onPress={handleSnapToCurrent}
@@ -249,7 +228,7 @@ export default function LocationPickerScreen() {
       >
         <Text className="text-textMuted text-xs font-semibold uppercase tracking-wider mb-1">Detected Address</Text>
         <Text numberOfLines={2} className="text-textDark font-medium text-sm mb-4 h-10 leading-5">
-          {address || 'Locating GPS... drag marker pin or tap to adjust'}
+          {address || 'Locating GPS... tap the map to adjust'}
         </Text>
 
         <TouchableOpacity
@@ -273,3 +252,11 @@ export default function LocationPickerScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  pinWrap: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    height: 40
+  }
+});

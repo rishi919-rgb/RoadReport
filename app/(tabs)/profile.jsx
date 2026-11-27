@@ -42,6 +42,17 @@ export default function ProfileScreen() {
   const [editWard, setEditWard] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
+  const loadCustomContacts = async () => {
+    try {
+      const stored = await AsyncStorage.getItem(CUSTOM_CONTACTS_KEY);
+      if (stored) {
+        setCustomContacts(JSON.parse(stored));
+      }
+    } catch (e) {
+      console.error('Failed to load custom contacts:', e.message);
+    }
+  };
+
   useEffect(() => {
     fetchMyReports(1);
     loadCustomContacts();
@@ -73,17 +84,6 @@ export default function ProfileScreen() {
       setEditProfileModalVisible(false);
     } else {
       Alert.alert('Update Failed', res.message || 'Unable to update profile.');
-    }
-  };
-
-  const loadCustomContacts = async () => {
-    try {
-      const stored = await AsyncStorage.getItem(CUSTOM_CONTACTS_KEY);
-      if (stored) {
-        setCustomContacts(JSON.parse(stored));
-      }
-    } catch (e) {
-      console.error('Failed to load custom contacts:', e.message);
     }
   };
 

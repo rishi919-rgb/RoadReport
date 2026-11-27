@@ -237,7 +237,7 @@ export default function ReportDetailsScreen() {
               </View>
             </View>
             <Text className="text-textDark text-sm italic font-medium leading-relaxed">
-              "{report.voiceTranscript}"
+              &ldquo;{report.voiceTranscript}&rdquo;
             </Text>
           </View>
         ) : null}
@@ -314,7 +314,7 @@ export default function ReportDetailsScreen() {
             <View className="bg-surfaceAlt p-3 rounded-2xl border border-cardBorder">
               <Text className="text-textDark text-xs font-bold">Field Engineer Resolution Notes:</Text>
               <Text className="text-textBody text-xs mt-1">
-                "{report.resolutionProof.notes || 'Issue repaired according to municipal standards and site inspected for public safety.'}"
+                &ldquo;{report.resolutionProof.notes || 'Issue repaired according to municipal standards and site inspected for public safety.'}&rdquo;
               </Text>
               <Text className="text-textMuted text-[10px] mt-1.5 font-medium">
                 Inspected by: {report.resolutionProof.resolvedBy || 'Municipal Rapid Response Unit'}

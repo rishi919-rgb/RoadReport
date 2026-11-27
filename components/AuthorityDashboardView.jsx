@@ -362,7 +362,7 @@ export default function AuthorityDashboardView({
               ) : (
                 <View className="items-center">
                   <Ionicons name="camera" size={32} color="#F97316" />
-                  <Text className="text-textDark font-bold text-xs mt-2">Take "After Resolution" Photo</Text>
+                  <Text className="text-textDark font-bold text-xs mt-2">Take &ldquo;After Resolution&rdquo; Photo</Text>
                   <Text className="text-textMuted text-[10px] mt-0.5">Required for official resolution certification</Text>
                 </View>
               )}
